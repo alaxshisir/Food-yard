@@ -233,18 +233,26 @@
     color: var(--gold); background: rgba(245,166,35,0.1);
     border: 2px solid rgba(245,166,35,0.3); border-radius: 12px; padding: 10px;
   }
-  /* Price selector */
-  .price-selector { display: flex; gap: 10px; }
-  .price-option {
-    flex: 1; padding: 12px 10px; background: rgba(255,255,255,0.05);
-    border: 2px solid rgba(245,166,35,0.2); border-radius: 12px;
-    color: #ccc; font-size: 0.88rem; font-family: 'Hind Siliguri', sans-serif;
-    cursor: pointer; text-align: center; transition: all 0.2s;
+  /* Cart system */
+  .cart-item-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,0.05); border: 2px solid rgba(245,166,35,0.2);
+    border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
   }
-  .price-option:hover { border-color: var(--gold); background: rgba(245,166,35,0.1); }
-  .price-option.active { border-color: var(--gold); background: rgba(245,166,35,0.2); color: var(--gold); font-weight: 700; }
-  .price-option .opt-price { font-size: 1.1rem; font-weight: 700; color: var(--gold); display: block; margin-top: 3px; }
-  .price-option.active .opt-price { color: white; }
+  .cart-item-left { display: flex; flex-direction: column; gap: 3px; }
+  .cart-item-name { font-size: 1rem; font-weight: 600; color: var(--cream); }
+  .cart-item-price { font-size: 0.82rem; color: var(--gold); }
+  .cart-subtotal { font-size: 0.82rem; color: #aaa; margin-top: 2px; }
+  .cart-qty-row { display: flex; align-items: center; gap: 10px; }
+  .cart-qty-btn {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--fire), var(--dark-gold));
+    border: none; border-radius: 8px; color: white; font-size: 1.3rem;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: transform 0.1s; font-family: inherit;
+  }
+  .cart-qty-btn:active { transform: scale(0.92); }
+  .cart-qty-num { min-width: 32px; text-align: center; font-size: 1.2rem; font-weight: 700; color: var(--gold); }
   .total-box {
     background: linear-gradient(135deg, rgba(230,48,18,0.15), rgba(245,166,35,0.15));
     border: 2px solid var(--gold); border-radius: 14px;
@@ -391,25 +399,32 @@
     </div>
 
     <div class="form-group">
-      <label>প্যাকেটের ধরন বেছে নিন <span class="required">*</span></label>
-      <div class="price-selector">
-        <div class="price-option active" id="opt-no-egg" onclick="selectPrice(50, 'no-egg')">
-          🍽️ ডিম ছাড়া
-          <span class="opt-price">৳৫০</span>
+      <label>🛒 কার্টে যোগ করুন <span class="required">*</span></label>
+
+      <div class="cart-item-row">
+        <div class="cart-item-left">
+          <div class="cart-item-name">🍽️ ডিম ছাড়া খিচুড়ি</div>
+          <div class="cart-item-price">প্রতি প্যাকেট ৳৫০</div>
+          <div class="cart-subtotal" id="sub-no-egg">সাবটোটাল: ৳০</div>
         </div>
-        <div class="price-option" id="opt-egg" onclick="selectPrice(70, 'egg')">
-          🥚 ডিম সহ
-          <span class="opt-price">৳৭০</span>
+        <div class="cart-qty-row">
+          <button class="cart-qty-btn" onclick="changeCart('no-egg', -1)">−</button>
+          <div class="cart-qty-num" id="qty-no-egg">০</div>
+          <button class="cart-qty-btn" onclick="changeCart('no-egg', 1)">+</button>
         </div>
       </div>
-    </div>
 
-    <div class="form-group">
-      <label>প্যাকেট সংখ্যা <span class="required">*</span></label>
-      <div class="qty-row">
-        <button class="qty-btn" onclick="changeQty(-1)">−</button>
-        <div class="qty-display" id="qtyDisplay">১</div>
-        <button class="qty-btn" onclick="changeQty(1)">+</button>
+      <div class="cart-item-row">
+        <div class="cart-item-left">
+          <div class="cart-item-name">🥚 ডিম সহ খিচুড়ি</div>
+          <div class="cart-item-price">প্রতি প্যাকেট ৳৭০</div>
+          <div class="cart-subtotal" id="sub-egg">সাবটোটাল: ৳০</div>
+        </div>
+        <div class="cart-qty-row">
+          <button class="cart-qty-btn" onclick="changeCart('egg', -1)">−</button>
+          <div class="cart-qty-num" id="qty-egg">০</div>
+          <button class="cart-qty-btn" onclick="changeCart('egg', 1)">+</button>
+        </div>
       </div>
     </div>
 
@@ -423,9 +438,9 @@
     <div class="total-box">
       <div>
         <div class="total-label">মোট টাকা</div>
-        <div style="font-size:0.8rem;color:#888;" id="qtyText">১ প্যাকেট × ৳৫০</div>
+        <div style="font-size:0.8rem;color:#888;" id="qtyText">কার্টে কিছু নেই</div>
       </div>
-      <div class="total-amount">৳ <span id="totalAmount">৫০</span></div>
+      <div class="total-amount">৳ <span id="totalAmount">০</span></div>
     </div>
 
     <button class="submit-btn" onclick="placeOrder()">✅ অর্ডার কনফার্ম করুন</button>
@@ -455,36 +470,35 @@
 </div>
 
 <script>
-  let quantity = 1;
-  let selectedPrice = 50;
-  let selectedType = 'ডিম ছাড়া';
   const PHONE = '8801767108828';
-
   const toB = n => String(n).split('').map(d => '০১২৩৪৫৬৭৮৯'[d]||d).join('');
 
-  function selectPrice(price, type) {
-    selectedPrice = price;
-    selectedType = type === 'egg' ? 'ডিম সহ' : 'ডিম ছাড়া';
-    document.getElementById('opt-no-egg').classList.toggle('active', type === 'no-egg');
-    document.getElementById('opt-egg').classList.toggle('active', type === 'egg');
-    updateTotal();
-  }
+  let cart = { 'no-egg': 0, 'egg': 0 };
+  const prices = { 'no-egg': 50, 'egg': 70 };
 
-  function changeQty(delta) {
-    quantity = Math.max(1, Math.min(50, quantity + delta));
-    document.getElementById('qtyDisplay').textContent = toB(quantity);
+  function changeCart(type, delta) {
+    cart[type] = Math.max(0, Math.min(50, cart[type] + delta));
+    document.getElementById('qty-' + type).textContent = toB(cart[type]);
+    const sub = cart[type] * prices[type];
+    document.getElementById('sub-' + type).textContent = 'সাবটোটাল: ৳' + toB(sub);
     updateTotal();
   }
 
   function updateTotal() {
-    const total = selectedPrice * quantity;
+    const total = cart['no-egg'] * 50 + cart['egg'] * 70;
     document.getElementById('totalAmount').textContent = toB(total);
-    document.getElementById('qtyText').textContent = toB(quantity) + ' প্যাকেট × ৳' + toB(selectedPrice);
+    const parts = [];
+    if (cart['no-egg'] > 0) parts.push('ডিম ছাড়া ' + toB(cart['no-egg']) + 'টি');
+    if (cart['egg'] > 0) parts.push('ডিম সহ ' + toB(cart['egg']) + 'টি');
+    document.getElementById('qtyText').textContent = parts.length ? parts.join(' + ') : 'কার্টে কিছু নেই';
   }
 
   function buildMsg(name, phone, address, note) {
-    const total = selectedPrice * quantity;
-    return `🍽️ *FOOD YARD - নতুন অর্ডার*\n\n👤 নাম: ${name}\n📱 মোবাইল: ${phone}\n📍 ঠিকানা: ${address}\n🛒 ধরন: ${selectedType}\n📦 প্যাকেট: ${quantity}টি × ৳${selectedPrice}\n💰 মোট: ৳${total}${note ? `\n📝 নোট: ${note}` : ''}\n\n_ইফতার স্পেশাল খিচুড়ি — Food Yard, কুমিল্লা_`;
+    const total = cart['no-egg'] * 50 + cart['egg'] * 70;
+    let orderDetails = '';
+    if (cart['no-egg'] > 0) orderDetails += '\n🍽️ ডিম ছাড়া: ' + cart['no-egg'] + 'টি × ৳50 = ৳' + (cart['no-egg']*50);
+    if (cart['egg'] > 0) orderDetails += '\n🥚 ডিম সহ: ' + cart['egg'] + 'টি × ৳70 = ৳' + (cart['egg']*70);
+    return '🍽️ *FOOD YARD - নতুন অর্ডার*\n\n👤 নাম: ' + name + '\n📱 মোবাইল: ' + phone + '\n📍 ঠিকানা: ' + address + orderDetails + '\n💰 মোট: ৳' + total + (note ? '\n📝 নোট: ' + note : '') + '\n\n_ইফতার স্পেশাল খিচুড়ি — Food Yard, কুমিল্লা_';
   }
 
   function placeOrder() {
@@ -492,26 +506,25 @@
     const phone = document.getElementById('customerPhone').value.trim();
     const address = document.getElementById('customerAddress').value.trim();
     const note = document.getElementById('specialNote').value.trim();
+    const total = cart['no-egg'] * 50 + cart['egg'] * 70;
 
     if (!name) { alert('দয়া করে আপনার নাম লিখুন।'); return; }
     if (!phone || phone.length < 11) { alert('দয়া করে সঠিক মোবাইল নম্বর লিখুন।'); return; }
     if (!address) { alert('দয়া করে ঠিকানা লিখুন।'); return; }
+    if (total === 0) { alert('দয়া করে কার্টে অন্তত একটি প্যাকেট যোগ করুন।'); return; }
 
-    const total = selectedPrice * quantity;
-    document.getElementById('orderSummaryBox').innerHTML = `
-      <p><strong>নাম:</strong> ${name}</p>
-      <p><strong>মোবাইল:</strong> ${phone}</p>
-      <p><strong>ঠিকানা:</strong> ${address}</p>
-      <p><strong>ধরন:</strong> ${selectedType}</p>
-      <p><strong>প্যাকেট:</strong> ${toB(quantity)}টি × ৳${toB(selectedPrice)}</p>
-      <p><strong>মোট টাকা:</strong> ৳${toB(total)}</p>
-      ${note ? `<p><strong>নোট:</strong> ${note}</p>` : ''}
-    `;
+    let summaryHtml = '<p><strong>নাম:</strong> ' + name + '</p>' +
+      '<p><strong>মোবাইল:</strong> ' + phone + '</p>' +
+      '<p><strong>ঠিকানা:</strong> ' + address + '</p>';
+    if (cart['no-egg'] > 0) summaryHtml += '<p><strong>🍽️ ডিম ছাড়া:</strong> ' + toB(cart['no-egg']) + 'টি × ৳৫০ = ৳' + toB(cart['no-egg']*50) + '</p>';
+    if (cart['egg'] > 0) summaryHtml += '<p><strong>🥚 ডিম সহ:</strong> ' + toB(cart['egg']) + 'টি × ৳৭০ = ৳' + toB(cart['egg']*70) + '</p>';
+    summaryHtml += '<p><strong>মোট টাকা:</strong> ৳' + toB(total) + '</p>';
+    if (note) summaryHtml += '<p><strong>নোট:</strong> ' + note + '</p>';
+
+    document.getElementById('orderSummaryBox').innerHTML = summaryHtml;
     document.getElementById('successModal').classList.add('show');
-
-    // সাথে সাথে WhatsApp এ মেসেজ পাঠাও
     const msg = buildMsg(name, phone, address, note);
-    window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`, '_blank');
+    window.open('https://wa.me/' + PHONE + '?text=' + encodeURIComponent(msg), '_blank');
   }
 
   function sendWhatsApp(e) {
@@ -520,13 +533,15 @@
     const phone = document.getElementById('customerPhone').value.trim();
     const address = document.getElementById('customerAddress').value.trim();
     const note = document.getElementById('specialNote').value.trim();
+    const total = cart['no-egg'] * 50 + cart['egg'] * 70;
 
     if (!name) { alert('দয়া করে আপনার নাম লিখুন।'); return; }
     if (!phone || phone.length < 11) { alert('দয়া করে সঠিক মোবাইল নম্বর লিখুন।'); return; }
     if (!address) { alert('দয়া করে ঠিকানা লিখুন।'); return; }
+    if (total === 0) { alert('দয়া করে কার্টে অন্তত একটি প্যাকেট যোগ করুন।'); return; }
 
     const msg = buildMsg(name, phone, address, note);
-    window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`, '_blank');
+    window.open('https://wa.me/' + PHONE + '?text=' + encodeURIComponent(msg), '_blank');
   }
 
   function closeModal() {
@@ -535,12 +550,13 @@
     document.getElementById('customerPhone').value = '';
     document.getElementById('customerAddress').value = '';
     document.getElementById('specialNote').value = '';
-    quantity = 1;
-    document.getElementById('qtyDisplay').textContent = '১';
+    cart = { 'no-egg': 0, 'egg': 0 };
+    document.getElementById('qty-no-egg').textContent = '০';
+    document.getElementById('qty-egg').textContent = '০';
+    document.getElementById('sub-no-egg').textContent = 'সাবটোটাল: ৳০';
+    document.getElementById('sub-egg').textContent = 'সাবটোটাল: ৳০';
     updateTotal();
   }
-
-  updateTotal();
 </script>
 </body>
 </html>
