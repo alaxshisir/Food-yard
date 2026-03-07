@@ -482,6 +482,11 @@
     document.getElementById('qtyText').textContent = toB(quantity) + ' প্যাকেট × ৳' + toB(selectedPrice);
   }
 
+  function buildMsg(name, phone, address, note) {
+    const total = selectedPrice * quantity;
+    return `🍽️ *FOOD YARD - নতুন অর্ডার*\n\n👤 নাম: ${name}\n📱 মোবাইল: ${phone}\n📍 ঠিকানা: ${address}\n🛒 ধরন: ${selectedType}\n📦 প্যাকেট: ${quantity}টি × ৳${selectedPrice}\n💰 মোট: ৳${total}${note ? `\n📝 নোট: ${note}` : ''}\n\n_ইফতার স্পেশাল খিচুড়ি — Food Yard, কুমিল্লা_`;
+  }
+
   function placeOrder() {
     const name = document.getElementById('customerName').value.trim();
     const phone = document.getElementById('customerPhone').value.trim();
@@ -503,18 +508,24 @@
       ${note ? `<p><strong>নোট:</strong> ${note}</p>` : ''}
     `;
     document.getElementById('successModal').classList.add('show');
+
+    // সাথে সাথে WhatsApp এ মেসেজ পাঠাও
+    const msg = buildMsg(name, phone, address, note);
+    window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
   function sendWhatsApp(e) {
     e.preventDefault();
-    const name = document.getElementById('customerName').value.trim() || 'অজানা';
-    const phone = document.getElementById('customerPhone').value.trim() || 'নেই';
-    const address = document.getElementById('customerAddress').value.trim() || 'নেই';
+    const name = document.getElementById('customerName').value.trim();
+    const phone = document.getElementById('customerPhone').value.trim();
+    const address = document.getElementById('customerAddress').value.trim();
     const note = document.getElementById('specialNote').value.trim();
-    const total = selectedPrice * quantity;
 
-    const msg = `🍽️ *FOOD YARD - নতুন অর্ডার*\n\n👤 নাম: ${name}\n📱 মোবাইল: ${phone}\n📍 ঠিকানা: ${address}\n🛒 ধরন: ${selectedType}\n📦 প্যাকেট: ${quantity}টি × ৳${selectedPrice}\n💰 মোট: ৳${total}\n${note ? `📝 নোট: ${note}` : ''}\n\n_ইফতার স্পেশাল খিচুড়ি — Food Yard, কুমিল্লা_`;
+    if (!name) { alert('দয়া করে আপনার নাম লিখুন।'); return; }
+    if (!phone || phone.length < 11) { alert('দয়া করে সঠিক মোবাইল নম্বর লিখুন।'); return; }
+    if (!address) { alert('দয়া করে ঠিকানা লিখুন।'); return; }
 
+    const msg = buildMsg(name, phone, address, note);
     window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
